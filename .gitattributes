@@ -34,3 +34,6 @@
 *.cpp      text
 *.py       text eol=lf
 *.md       text
+
+# Small documentation images stay out of LFS so they render directly on GitHub
+docs/img/*.png -filter -diff -merge binary

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Dev-only contact-sheet renderer for generated meshes. Loaded by render.mjs; not shipped. -->
+<html><head><meta charset="utf-8"><title>DeckShooter preview</title>
+<style>
+  html,body{margin:0;background:#15171b;font:600 14px/1.3 system-ui,sans-serif;color:#e8eaed}
+  #wrap{position:relative} canvas{display:block}
+  .label{position:absolute;padding:4px 8px;background:#0009;border-radius:4px;font-size:13px}
+  #title{padding:8px 12px;font-size:16px;background:#0d0e11}
+</style>
+<script type="importmap">{"imports":{"three":"/Tools/Preview/node_modules/three/build/three.module.js",
+ "three/addons/":"/Tools/Preview/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="title"></div><div id="wrap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const base = q.get('base');                       // URL prefix of the Generated folder
+const sheet = await (await fetch(`${base}/preview/sheets/${q.get('sheet')}.json`)).json();
+const single = sheet.items.length === 1;
+const [tw, th] = sheet.tile ?? (single ? [1280, 800] : [440, 300]);  // scene sheet = Steam Deck resolution
+const cols = Math.min(sheet.cols, sheet.items.length), rows = Math.ceil(sheet.items.length / cols);
+document.getElementById('title').textContent = `${sheet.title} — ${sheet.items.length} item(s)`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(cols * tw, rows * th);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.setScissorTest(true);
+document.getElementById('wrap').appendChild(renderer.domElement);
+
+// View directions in glTF space (+Y up, +Z = asset front, -X = asset right side).
+const VIEWS = {
+  side:    new THREE.Vector3(-1.0, 0.22, 0.30),
+  front3q: new THREE.Vector3(-0.75, 0.30, 1.0),
+  iso:     new THREE.Vector3(-1.0, 0.85, 1.0),
+};
+const loader = new GLTFLoader();
+
+for (const [i, item] of sheet.items.entries()) {
+  const gltf = await loader.loadAsync(`${base}/${item.file}`);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(single ? 0x9fb4c8 : 0x4a5361);
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x4a4036, single ? 1.4 : 1.2));
+  const sun = new THREE.DirectionalLight(0xfff2e0, 2.4);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
+  const model = gltf.scene;
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true;
+    o.material.flatShading = true; o.material.needsUpdate = true; } });
+  scene.add(model);
+
+  const box = new THREE.Box3().setFromObject(model);
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const camera = new THREE.PerspectiveCamera(single ? 74 : 28, tw / th, 0.01, 500);
+  if (item.view === 'player') {
+    // Player eye at 1.6 m standing just inside the arena's open corner, looking across it.
+    camera.position.set(-1.6, 1.6, 1.6);
+    camera.lookAt(-9.0, 1.2, 6.0);
+    sun.position.set(-4, 12, 2); sun.target.position.set(-8, 0, 6);
+    const s = sun.shadow.camera; s.left = s.bottom = -14; s.right = s.top = 14; s.far = 40;
+  } else {
+    const dir = VIEWS[item.view].clone().normalize();
+    const dist = sphere.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.98;
+    camera.position.copy(sphere.center).addScaledVector(dir, dist);
+    camera.lookAt(sphere.center);
+    sun.position.copy(sphere.center).add(new THREE.Vector3(-0.6, 1.2, 0.9).multiplyScalar(sphere.radius * 3));
+    sun.target.position.copy(sphere.center);
+    const s = sun.shadow.camera; s.left = s.bottom = -sphere.radius * 1.5; s.right = s.top = sphere.radius * 1.5;
+    s.far = sphere.radius * 8;
+  }
+  sun.shadow.camera.updateProjectionMatrix();
+  const cx = (i % cols) * tw, cy = Math.floor(i / cols) * th;
+  const glY = rows * th - cy - th;
+  renderer.setViewport(cx, glY, tw, th); renderer.setScissor(cx, glY, tw, th);
+  renderer.render(scene, camera);
+  const label = document.createElement('div');
+  label.className = 'label'; label.textContent = item.label;
+  label.style.left = `${cx + 8}px`; label.style.top = `${cy + 8}px`;
+  document.getElementById('wrap').appendChild(label);
+}
+document.body.dataset.w = cols * tw; document.body.dataset.h = rows * th + 40;
+document.body.dataset.done = '1';
+</script></body></html>

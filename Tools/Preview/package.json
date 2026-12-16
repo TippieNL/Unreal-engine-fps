@@ -1,0 +1,14 @@
+{
+  "name": "deckshooter-preview",
+  "private": true,
+  "description": "Dev-only tooling: validates generated glTF files and renders contact-sheet previews. Never shipped.",
+  "type": "module",
+  "scripts": {
+    "validate": "node validate.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "three": "^0.187.0"
+  }
+}

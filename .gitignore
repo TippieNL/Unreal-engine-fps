@@ -56,3 +56,9 @@ desktop.ini
 # NOTE: *_BuiltData.uasset (baked lightmaps) is deliberately NOT ignored.
 # Baked lighting is shipping content and slow to rebuild; it is stored via LFS.
 # NOTE: /Build/ is tracked (platform icons, bundled PSO caches in Build/Linux/PipelineCaches).
+
+# Procedural content output (regenerate with Tools/ContentGen/build_all.py)
+/Generated/
+
+# Dev tooling dependencies
+/Tools/Preview/node_modules/

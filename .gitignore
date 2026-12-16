@@ -1,0 +1,58 @@
+# Unreal Engine 5 project: generated and per-user files
+# The project root is the repo root (DeckShooter.uproject lives here).
+
+# Engine-generated folders (rebuilt locally)
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+
+# Packaged builds (UAT -archivedirectory output)
+/Packaged/
+*.pak
+*.ucas
+*.utoc
+
+# IDE and generated project files
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.xcodeproj
+*.xcworkspace
+.vsconfig
+compile_commands.json
+
+# Compiled objects and libraries
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.dll
+*.so
+*.dylib
+*.exe
+
+# Python caches from editor scripts
+__pycache__/
+*.pyc
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# NOTE: *_BuiltData.uasset (baked lightmaps) is deliberately NOT ignored.
+# Baked lighting is shipping content and slow to rebuild; it is stored via LFS.
+# NOTE: /Build/ is tracked (platform icons, bundled PSO caches in Build/Linux/PipelineCaches).
